@@ -1,0 +1,25 @@
+# Python
+**/__pycache__/
+**/*.pyc
+.venv/
+
+# API key
+.env
+
+# Data provided by the course (not redistributed)
+data/*
+!data/.gitkeep
+
+# Outputs of the runs (the LLM-written reviews are an input and stay)
+outputs/*
+!outputs/llm/
+outputs/llm/*
+!outputs/llm/path_reviews.jsonl
+submission/*
+!submission/.gitkeep
+configs/stage3_*.json
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
