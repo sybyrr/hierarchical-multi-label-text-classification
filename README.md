@@ -4,7 +4,7 @@
 [![Korean](https://img.shields.io/badge/Language-Korean-red)](README.md)
 
 정답 label이 없는 Amazon 상품 리뷰를 531개 class로 분류하는 프로젝트입니다.
-고려대학교 DATA304 빅데이터분석 수업의 파이널 프로젝트([Kaggle](https://www.kaggle.com/competitions/big-data-analysis-final-project))로 시작했고, 마감 이후 추가적인 공부를 위해 성능 개선을 목적으로 파이프라인을 처음부터 새로 만들었습니다.
+고려대학교 DATA304 빅데이터분석 수업의 파이널 프로젝트([Kaggle](https://www.kaggle.com/competitions/big-data-analysis-final-project))로 시작했고, 마감 이후 추가적인 공부와 성능 개선을 목적으로 파이프라인을 처음부터 새로 만들었습니다.
 
 ## Task
 
