@@ -4,16 +4,16 @@
 [![Korean](https://img.shields.io/badge/Language-Korean-red)](README.md)
 
 This project classifies Amazon product reviews into 531 classes without any ground-truth labels.
-It began as the final project ([Kaggle](https://www.kaggle.com/competitions/big-data-analysis-final-project)) for DATA304 Big Data Analysis at Korea University. After the deadline, I revisited the problem and rebuilt the whole pipeline from scratch.
+It began as the final project ([Kaggle](https://www.kaggle.com/competitions/big-data-analysis-final-project)) for DATA304 Big Data Analysis at Korea University. After the deadline, I rebuilt the whole pipeline from scratch to study the problem further and improve the score.
 
 ## Task
 
 <img src="assets/task.en.png" width="820" alt="Example of classifying a review into classes of the taxonomy">
 
-- **Hierarchical:** The classes form a taxonomy of parent–child relations. It starts from 6 top-level classes and is mostly three levels deep.
-- **Multi-label:** Each review has 2–3 classes. They lie on a single **path** that runs down the taxonomy from the top level.
+- **Hierarchical:** The classes form a taxonomy of parent–child relations. It starts from 6 root classes and is mostly three levels deep.
+- **Multi-label:** Each review has 2–3 classes. They are assumed to lie on a single **path** that runs down the taxonomy from the top level.
 
-The course provided the following. No classification code was given.
+The course provided the following.
 
 | Provided | Details |
 |---|---|
@@ -21,9 +21,8 @@ The course provided the following. No classification code was given.
 | Class names | 531 (e.g., `pet supplies`, `dogs`, `food`) |
 | Taxonomy | Parent–child relations between classes |
 | Class keywords | 10 related terms per class, generated with GPT (e.g., `dogs` → dog food, dog toys, dog grooming, …) |
-| LLM access | Up to 1,000 calls to GPT-4o mini or a free LLM |
 
-No other data is allowed, and pretrained models must not have been fine-tuned on Amazon data. Using the unlabeled test reviews for training is allowed.
+No other data is allowed, and pretrained models must not have been fine-tuned on Amazon data. Using the unlabeled test reviews for training is allowed, as are up to 1,000 calls to GPT-4o mini or a free LLM.
 
 ## Results
 
@@ -67,7 +66,7 @@ Scores of two papers on the same dataset (Amazon-531). All values are Samples F1
 
 - **No training labels and no validation set:** The model has to distinguish 531 classes, but not a single review is labeled. The training labels must be created first, and there is no data to check how accurate they are.
 - **Ambiguous ground truth:** The true classes are Amazon's own product categories, not labels assigned by reading the reviews. The review text alone is therefore sometimes not enough to tell the answer. For example, 17% of the test reviews labeled `cats` mention only dogs, not cats.
-- **Propagation of label errors:** Labels created by a model (pseudo-labels) contain errors, and a model trained on them learns the errors too. When such a model predicted the labels of its own training reviews again, 95% stayed the same. Repeating training and prediction on the same reviews can hardly correct the errors.
+- **Propagation of label errors:** Labels created by a model (pseudo-labels) contain errors, and a model trained on them learns the errors too. Repeating training and prediction on the same reviews can hardly correct the errors.
 
 ## Method
 
@@ -118,14 +117,14 @@ The code is in [`teacher.py`](scripts/teacher.py) (Step 1), [`label_forms.py`](s
 
 **Limitations**
 
-- **Accuracy of the pseudo-labels:** For analysis, the same classifier was trained on the true labels and scored 0.887. The final model, trained on self-made labels, is about 0.14 below this. Of the score lost by the final model, 53% comes from reviews whose top-level class is right but whose second-level class is wrong.
+- **Accuracy of the pseudo-labels:** For analysis, the same classifier was trained on the ground-truth labels and reached a Samples F1 of 0.887. The final model often gets the second-level class wrong.
 - **Rare classes:** The final model finds almost none of the 50 lowest-level classes that received no reviews in Step 2 (recall 0.9%).
 - **Performance on new reviews:** The final model was also trained on the unlabeled test reviews. Its score may be lower on unseen reviews; training on the train reviews alone gives 0.729.
 - **Configuration chosen by Public score:** Without a validation set, the model configuration was chosen by looking at the Kaggle Public score.
 
 ## Usage
 
-Requires Python 3.12 and a CUDA GPU (run on 16 GB). The data is not included in this repository because its redistribution terms could not be confirmed. Place the files below in `data/`. All of them except the keywords are also available in `data/Amazon-531/` of the [TELEClass repository](https://github.com/yzhan238/TELEClass).
+Requires Python 3.12 and a CUDA GPU. The data is not included in this repository because its redistribution terms could not be confirmed. Place the files below in `data/`. All of them except the keywords are also available in `data/Amazon-531/` of the [TELEClass repository](https://github.com/yzhan238/TELEClass).
 
 | File | Line format | File name in the TELEClass repository |
 |---|---|---|
