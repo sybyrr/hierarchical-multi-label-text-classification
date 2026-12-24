@@ -6,14 +6,14 @@
 정답 label이 없는 Amazon 상품 리뷰를 531개 class로 분류하는 프로젝트입니다.
 고려대학교 DATA304 빅데이터분석 수업의 파이널 프로젝트([Kaggle](https://www.kaggle.com/competitions/big-data-analysis-final-project))로 시작했고, 마감 이후 추가적인 공부를 위해 성능 개선을 목적으로 파이프라인을 처음부터 새로 만들었습니다.
 
-## 과제
+## Task
 
 <img src="assets/task.png" width="820" alt="리뷰를 taxonomy의 class로 분류하는 예시">
 
-- **Hierarchical:** Class들이 부모-자식 관계로 연결된 taxonomy를 이룹니다. 맨 위의 class 6개에서 시작해 대부분 3단계까지 내려갑니다.
-- **Multi-label:** 리뷰 하나에 class가 2~3개 붙습니다. 이 class들은 taxonomy의 맨 위에서 아래로 이어지는 하나의 **path** 위에 있습니다.
+- **Hierarchical:** Class들이 부모-자식 관계로 연결된 taxonomy를 이룹니다. Root class 6개에서 시작해 대부분 3단계까지 내려갑니다.
+- **Multi-label:** 리뷰 하나에 class가 2~3개 붙습니다. 이 class들은 taxonomy의 맨 위에서 아래로 이어지는 하나의 **path** 위에 있다고 가정했습니다.
 
-과제에서 받은 자료는 다음과 같습니다. 분류 코드는 주어지지 않았습니다.
+과제에서 받은 자료는 다음과 같습니다.
 
 | 주어진 것 | 내용 |
 |---|---|
@@ -21,9 +21,8 @@
 | Class 이름 | 531개 (예: `pet supplies`, `dogs`, `food`) |
 | Taxonomy | Class 사이의 부모-자식 관계 |
 | Class별 keyword | Class마다 GPT로 생성한 관련 단어 10개 (예: `dogs` → dog food, dog toys, dog grooming, …) |
-| LLM 사용 | GPT-4o mini 또는 무료 LLM을 1,000번까지 호출 가능 |
 
-이 밖의 데이터는 쓸 수 없고, 사전학습 모델은 Amazon 데이터로 fine-tuning하지 않은 것만 쓸 수 있습니다. Label이 없는 test 리뷰를 학습에 쓰는 것은 허용됩니다.
+이 밖의 데이터는 쓸 수 없고, 사전학습 모델은 Amazon 데이터로 fine-tuning하지 않은 것만 쓸 수 있습니다. Label이 없는 test 리뷰를 학습에 쓰는 것은 허용됩니다. 또 GPT-4o mini 또는 무료 LLM을 최대 1,000회 호출 가능합니다.
 
 ## 결과
 
@@ -67,7 +66,7 @@
 
 - **학습용 label과 validation set이 모두 없음:** 531개 class를 구분하는 모델을 만들어야 하는데, 정답이 붙은 리뷰가 하나도 없습니다. 학습에 쓸 label부터 직접 만들어야 하고, 만든 label이 얼마나 정확한지 확인할 데이터도 없습니다.
 - **모호한 정답 기준:** 정답은 리뷰를 읽고 붙인 것이 아니라 Amazon이 상품을 분류해 둔 category입니다. 그래서 리뷰 내용만으로는 정답을 알기 어려운 경우가 있습니다. 실제로 정답이 `cats`인 test 리뷰의 17%는 본문에 고양이가 아니라 개만 나옵니다.
-- **Label 오류의 전파:** 모델이 만든 label(pseudo-label)에는 오류가 섞여 있고, 이 label로 학습한 모델은 오류까지 배웁니다. 학습에 쓴 리뷰의 label을 그 모델로 다시 예측해 보니 95%가 그대로였습니다. 같은 리뷰로 학습과 예측을 반복해서는 오류를 고치기 어렵습니다.
+- **Label 오류의 전파:** 모델이 만든 label(pseudo-label)에는 오류가 섞여 있고, 이 label로 학습한 모델은 오류까지 학습합니다. 같은 리뷰로 학습과 예측을 반복해서는 오류를 고치기 어렵습니다.
 
 ## 핵심 설계
 
@@ -118,14 +117,14 @@ Step 3에서 train과 test 리뷰에 따로 붙인 label을 BERT 하나로 함�
 
 **Limitations**
 
-- **Pseudo-label의 정확도:** 분석을 위해 같은 분류기를 실제 정답으로 학습해 보니 점수가 0.887이었습니다. 직접 만든 label로 학습한 최종 모델은 여기에 0.14가량 못 미칩니다. 최종 모델이 잃은 점수의 53%는 맨 위 class는 맞혔지만 두 번째 단계의 class를 틀린 리뷰에서 나옵니다.
+- **Pseudo-label의 정확도:** 분석을 위해 같은 분류기를 실제 정답(GT)으로 학습해 보니 samples-F1이 0.887이었습니다. 최종 모델은 두 번째 단계의 class를 틀린 경우가 많았습니다.
 - **드문 class:** Step 2에서 리뷰가 하나도 배정되지 않은 맨 아래 단계의 class 50개는 최종 모델도 거의 찾지 못합니다(recall 0.9%).
 - **새로운 리뷰에 대한 성능:** 최종 모델은 label 없는 test 리뷰도 학습에 썼습니다. 처음 보는 리뷰에서는 점수가 더 낮을 수 있으며, train 리뷰만으로 학습했을 때의 점수는 0.729입니다.
 - **Public 점수로 고른 구성:** Validation set이 없어 Kaggle Public 점수를 보며 모델 구성을 골랐습니다.
 
 ## 실행법
 
-Python 3.12와 CUDA GPU(16GB에서 실행)가 필요합니다. 데이터는 재배포 조건을 확인하지 못해 이 저장소에 넣지 않았습니다. 아래 파일을 `data/` 폴더에 넣어 주세요. Keyword를 뺀 파일은 [TELEClass 저장소](https://github.com/yzhan238/TELEClass)의 `data/Amazon-531/`에서도 받을 수 있습니다.
+Python 3.12와 CUDA GPU가 필요합니다. 데이터는 재배포 조건을 확인하지 못해 이 저장소에 넣지 않았습니다. 아래 파일을 `data/` 폴더에 넣어 주세요. Keyword를 뺀 파일은 [TELEClass 저장소](https://github.com/yzhan238/TELEClass)의 `data/Amazon-531/`에서도 받을 수 있습니다.
 
 | 파일 | 한 줄의 형식 | TELEClass 저장소의 파일 이름 |
 |---|---|---|
