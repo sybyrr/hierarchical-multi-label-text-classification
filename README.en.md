@@ -117,14 +117,14 @@ The code is in [`teacher.py`](scripts/teacher.py) (Step 1), [`label_forms.py`](s
 
 **Limitations**
 
-- **Accuracy of the pseudo-labels:** For analysis, the same classifier was trained on the ground-truth labels and reached a Samples F1 of 0.887. The final model often gets the second-level class wrong.
+- **Accuracy of the pseudo-labels:** For analysis, an oracle (the same classifier trained on the ground-truth labels) reached a Samples F1 of 0.887, a difference of 0.142 from the final model. The final model often gets the second-level class wrong.
 - **Rare classes:** The final model finds almost none of the 50 lowest-level classes that received no reviews in Step 2 (recall 0.9%).
 - **Performance on new reviews:** The final model was also trained on the unlabeled test reviews. Its score may be lower on unseen reviews; training on the train reviews alone gives 0.729.
 - **Configuration chosen by Public score:** Without a validation set, the model configuration was chosen by looking at the Kaggle Public score.
 
 ## Usage
 
-Requires Python 3.12 and a CUDA GPU. The data is not included in this repository because its redistribution terms could not be confirmed. Place the files below in `data/`. All of them except the keywords are also available in `data/Amazon-531/` of the [TELEClass repository](https://github.com/yzhan238/TELEClass).
+Requires Python 3.12 and a CUDA GPU. The data is not included in this repository because no license is specified for it. Place the files below in `data/`. All of them except the keywords are also available in `data/Amazon-531/` of the [TELEClass repository](https://github.com/yzhan238/TELEClass).
 
 | File | Line format | File name in the TELEClass repository |
 |---|---|---|

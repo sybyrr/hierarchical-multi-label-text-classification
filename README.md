@@ -22,7 +22,7 @@
 | Taxonomy | Class 사이의 부모-자식 관계 |
 | Class별 keyword | Class마다 GPT로 생성한 관련 단어 10개 (예: `dogs` → dog food, dog toys, dog grooming, …) |
 
-이 밖의 데이터는 쓸 수 없고, 사전학습 모델은 Amazon 데이터로 fine-tuning하지 않은 것만 쓸 수 있습니다. Label이 없는 test 리뷰를 학습에 쓰는 것은 허용됩니다. 또 GPT-4o mini 또는 무료 LLM을 최대 1,000회 호출 가능합니다.
+이 밖의 데이터는 쓸 수 없고, 사전학습 모델은 Amazon 데이터로 fine-tuning하지 않은 것만 쓸 수 있습니다. Label이 없는 test 리뷰를 학습에 쓰는 것은 허용됩니다. LLM은 GPT-4o mini나 무료 모델을 최대 1,000회까지 호출할 수 있습니다.
 
 ## 결과
 
@@ -117,14 +117,14 @@ Step 3에서 train과 test 리뷰에 따로 붙인 label을 BERT 하나로 함�
 
 **Limitations**
 
-- **Pseudo-label의 정확도:** 분석을 위해 같은 분류기를 실제 정답(GT)으로 학습해 보니 samples-F1이 0.887이었습니다. 최종 모델은 두 번째 단계의 class를 틀린 경우가 많았습니다.
+- **Pseudo-label의 정확도:** 분석을 위해 같은 분류기를 실제 정답(GT)으로 학습한 oracle의 Samples F1은 0.887로, 최종 모델과 0.142 차이가 났습니다. 최종 모델은 두 번째 단계의 class를 틀린 경우가 많았습니다.
 - **드문 class:** Step 2에서 리뷰가 하나도 배정되지 않은 맨 아래 단계의 class 50개는 최종 모델도 거의 찾지 못합니다(recall 0.9%).
 - **새로운 리뷰에 대한 성능:** 최종 모델은 label 없는 test 리뷰도 학습에 썼습니다. 처음 보는 리뷰에서는 점수가 더 낮을 수 있으며, train 리뷰만으로 학습했을 때의 점수는 0.729입니다.
 - **Public 점수로 고른 구성:** Validation set이 없어 Kaggle Public 점수를 보며 모델 구성을 골랐습니다.
 
 ## 실행법
 
-Python 3.12와 CUDA GPU가 필요합니다. 데이터는 재배포 조건을 확인하지 못해 이 저장소에 넣지 않았습니다. 아래 파일을 `data/` 폴더에 넣어 주세요. Keyword를 뺀 파일은 [TELEClass 저장소](https://github.com/yzhan238/TELEClass)의 `data/Amazon-531/`에서도 받을 수 있습니다.
+Python 3.12와 CUDA GPU가 필요합니다. 데이터는 라이선스가 명시되어 있지 않아 이 저장소에 넣지 않았습니다. 아래 파일을 `data/` 폴더에 넣어 주세요. Keyword를 뺀 파일은 [TELEClass 저장소](https://github.com/yzhan238/TELEClass)의 `data/Amazon-531/`에서도 받을 수 있습니다.
 
 | 파일 | 한 줄의 형식 | TELEClass 저장소의 파일 이름 |
 |---|---|---|
